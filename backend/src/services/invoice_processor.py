@@ -22,7 +22,7 @@ from src.models.company import CompanyProfile
 from src.models.invoice import Invoice, InvoiceItem
 from src.models.ledger_address import LedgerAddress
 from src.models.product import Product
-from src.schemas.invoice import InvoiceCreate
+from src.schemas.invoice import DUE_DATE_BEFORE_INVOICE_DATE, InvoiceCreate
 from src.services.document_totals import (
     apply_discount_and_round_off,
     require_money_fits,
@@ -743,6 +743,13 @@ class InvoiceProcessor:
             invoice.invoice_date = datetime.combine(
                 payload.invoice_date, datetime.min.time()
             )
+
+        # The schema refuses this when both dates are sent. An edit without an
+        # invoice_date keeps the stored one, so check against the bill's own date
+        # (#1250).
+        bill_day = invoice.invoice_date.date() if invoice.invoice_date else india_today()
+        if payload.due_date is not None and payload.due_date < bill_day:
+            raise HTTPException(status_code=422, detail=DUE_DATE_BEFORE_INVOICE_DATE)
 
         invoice.due_date = (
             datetime.combine(payload.due_date, datetime.min.time())

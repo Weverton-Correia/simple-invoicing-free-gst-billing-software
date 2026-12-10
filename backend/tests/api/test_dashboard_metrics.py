@@ -209,7 +209,7 @@ def test_dashboard_receivables_excludes_ledger_offset_by_larger_payable(client):
         json={
             "voucher_type": "sales",
             "ledger_id": alpha,
-            "invoice_date": today.isoformat(),
+            "invoice_date": overdue_due_date,
             "due_date": overdue_due_date,
             "items": [{"product_id": product, "quantity": 1, "unit_price": 200, "gst_rate": 18}],
         },
@@ -276,7 +276,7 @@ def test_dashboard_receivables_matches_ageing_across_offset_and_open_ledgers(cli
         json={
             "voucher_type": "sales",
             "ledger_id": net_zero_ledger,
-            "invoice_date": today.isoformat(),
+            "invoice_date": overdue_due_date,
             "due_date": overdue_due_date,
             "items": [{"product_id": product, "quantity": 1, "unit_price": 200, "gst_rate": 0}],
         },
@@ -298,7 +298,7 @@ def test_dashboard_receivables_matches_ageing_across_offset_and_open_ledgers(cli
         json={
             "voucher_type": "sales",
             "ledger_id": partial_offset_ledger,
-            "invoice_date": today.isoformat(),
+            "invoice_date": overdue_due_date,
             "due_date": overdue_due_date,
             "items": [{"product_id": product, "quantity": 1, "unit_price": 300, "gst_rate": 0}],
         },
